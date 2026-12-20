@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>כותרת ועבר</title>
+<meta name="description" content="חדשות היום, ובכל ידיעה שאלה מארון הספרים היהודי ומן ההיסטוריה היהודית.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#141414,#f1f1f1);--mut:light-dark(#5d5d5d,#a9a9a9);--line:light-dark(#e2e2e2,#2c2c2c);--card:light-dark(#fff,#1b1b1b);--band:#141414;--red:#d62828;--redt:light-dark(#c62020,#ff7b74);--ok:light-dark(#1f7a3d,#5fd38a);--bad:light-dark(#b3261e,#ff8a80);--chip:light-dark(#f3f3f3,#262626)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Frank Ruhl Libre",Georgia,serif;line-height:1.1;margin:0}
+button,select,input{font:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px}
+button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+.small{font-size:13px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--band);color:#fff;padding:18px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(36px,8vw,52px);font-weight:900}
+header h1 b{color:#f04a4a}
+.date{color:#bdbdbd;font-size:14px;margin-top:4px}
+.score{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:#262626;border-radius:12px;padding:8px 12px;text-align:center;min-width:74px}
+.stat b{display:block;font:900 26px/1 "Frank Ruhl Libre",serif}
+.stat span{font-size:13px;color:#d6d6d6}
+.stat.main{background:#c62020}.stat.main span{color:#fff}
+.goal{margin-top:14px;padding:10px 0 12px;border-top:1px solid #333;display:flex;gap:12px;align-items:center;font-size:14px;color:#ddd;flex-wrap:wrap}
+.bar{flex:1 1 160px;height:8px;background:#333;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .5s}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;background:none;border:0;color:#bbb;border-bottom:3px solid transparent;border-radius:0;padding:0 14px;font-weight:500}
+nav button[aria-selected=true]{color:#fff;border-color:var(--red)}
+
+main{padding:16px 0 56px}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px;border-bottom:3px double var(--ink);margin-bottom:12px}
+.cats button,.seg button{flex:none;background:var(--chip);color:var(--ink);border:1px solid var(--line);padding:0 14px;border-radius:22px}
+.cats button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.upd{margin:0 0 14px;font-size:14px;color:var(--mut);display:flex;gap:8px;align-items:center}
+.upd i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.banner{background:var(--chip);padding:14px;border-radius:12px;margin-bottom:16px;display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.banner p{margin:0;flex:1 1 240px;align-self:center}
+label.f{display:grid;gap:2px;font-size:13px;color:var(--mut)}
+select{font-size:16px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+.go{background:#c62020;color:#fff;border:0;padding:0 18px;font-weight:700}
+.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.card.lead{grid-column:1/-1;border-top:5px solid var(--red)}
+.card h2{font-size:24px;font-weight:900}
+.card.lead h2{font-size:clamp(24px,4vw,38px)}
+.card.done{background:var(--chip);border-color:transparent}
+.card.done h2{font-size:20px}
+.meta{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);flex-wrap:wrap}
+.tag{background:var(--chip);color:var(--ink);border-radius:6px;padding:1px 8px;font-weight:500}
+.sum{margin:0;color:var(--mut);max-width:70ch;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;cursor:pointer}.sum.all{display:block}
+.card a{color:var(--ink)}
+.src{font-size:14px}
+.q{border-top:1px dashed var(--line);padding-top:12px;margin-top:auto}
+.qh{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin:0 0 6px}
+.qh b{color:var(--redt)}
+.q h3{font:700 17px/1.45 Heebo,sans-serif;margin-bottom:10px}
+.opts{display:grid;gap:8px}
+.lead .opts{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+.opts button{text-align:start;background:var(--chip);color:var(--ink);border:2px solid transparent;padding:8px 12px}
+.opts button:hover:not(:disabled){border-color:var(--ink)}
+.opts button:disabled{cursor:default;opacity:1;min-height:0;padding:6px 12px}
+.opts .right{border-color:var(--ok);color:var(--ok);font-weight:700}
+.opts .wrong{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.exp{font-size:15px;margin:8px 0 0;padding:10px 12px;border-radius:10px;background:var(--chip)}
+.exp>b{display:block}.exp.ok>b{color:var(--ok)}.exp.no>b{color:var(--bad)}
+.xt{display:flex;align-items:center;margin-top:6px}
+.xt button{background:none;border:0;border-radius:0;padding:0 8px;font-size:14px;color:var(--mut);border-bottom:2px solid transparent}
+.xt button:first-child{padding-inline-start:0}.xt button[aria-expanded=true]{color:var(--ink);font-weight:700;border-color:var(--red)}
+.xt .next{margin-inline-start:auto;color:var(--redt);font-weight:700;padding-inline-end:0}
+.xp{margin-top:6px;padding:10px 12px;border-radius:10px;background:var(--chip);font-size:15px}.xp p{margin:0}.xp .small{margin-top:6px}.xp .lk{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px}.xp .lk a,.xp .lk button{min-height:32px;display:inline-flex;align-items:center;padding:0;font-size:15px;color:var(--ink)}
+.card.joke{background:light-dark(#fff6dc,#2b2410);border-color:transparent;gap:4px;align-self:start}.joke b{font:900 18px/1.2 "Frank Ruhl Libre",serif}.joke p{margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn,.card a.btn{display:inline-flex;align-items:center;min-height:44px;border-radius:10px;border:1px solid var(--ink);background:none;color:var(--ink);padding:4px 14px;font-weight:500;text-decoration:none}
+.card a.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.ask{border-color:var(--redt);color:var(--redt);font-weight:700}
+.btn.quiet{border-color:var(--line);font-weight:400}
+.deep{white-space:pre-wrap;min-height:1.5em}
+.rep{display:grid;gap:8px;justify-items:start}.rep p{margin:0}.rep label{width:100%}.rep [aria-pressed=true]{border-color:var(--ink);border-width:2px}
+textarea{font:inherit;width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);resize:vertical}
+.rep .btn{min-height:38px;padding:2px 12px;font-size:14px}
+.link{background:none;border:0;color:var(--mut);text-decoration:underline;padding:0 4px;font-size:14px}
+.feed.list{grid-template-columns:minmax(0,1fr);gap:8px}.feed.list .done{padding:12px 16px;gap:6px}.feed.list .done h2{font-size:18px}
+.empty b{display:block;font:900 24px/1.2 "Frank Ruhl Libre",serif;color:var(--ink)}.empty .acts{justify-content:center}.feed>.empty{grid-column:1/-1}
+.closed{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px}
+.c{color:var(--ok);font-weight:700}.w{color:var(--bad);font-weight:700}
+.empty{color:var(--mut);padding:40px 0;text-align:center}
+@media (max-width:600px){.feed{gap:12px}.card{padding:14px;gap:8px}.card h2{font-size:21px}.q{padding-top:10px}.opts{gap:6px}.opts button{padding:6px 12px}.q h3{font-size:16px;margin-bottom:8px}.q .btn{min-height:40px}}
+
+h2.sec{font-size:30px;margin:0 0 12px}
+h3.sub{font-size:22px;margin:28px 0 10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.myrank{font:900 clamp(24px,5vw,34px)/1.15 "Frank Ruhl Libre",serif;margin:14px 0}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start}
+th{font-size:13px;color:var(--mut);font-weight:500}
+tr.me td{font-weight:700;color:var(--redt)}
+td:last-child{font:900 20px "Frank Ruhl Libre",serif}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(45%,150px),1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{display:block;font:900 30px/1.1 "Frank Ruhl Libre",serif}
+.kpi span{font-size:13px;color:var(--mut)}
+.map{display:grid;gap:10px}
+.prow{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 3em;gap:12px;align-items:center}
+.prow b{display:block}
+.track{height:14px;background:var(--chip);border-radius:7px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--red);border-radius:7px}
+.pt{font:900 20px "Frank Ruhl Libre",serif;text-align:end}
+@media(max-width:520px){.prow{grid-template-columns:minmax(0,1fr) auto}.track{grid-column:1/-1;grid-row:2}}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:4px 0 10px}
+.picks button{display:block;text-align:start;min-height:54px;background:var(--card,var(--chip));color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:5px 12px}
+.picks small{display:block;font-size:14px;font-weight:400;color:var(--mut,inherit)}.picks b{display:block;font-size:16px;line-height:1.2}
+.picks button[aria-expanded=true]{border-color:var(--red);box-shadow:inset 0 -3px 0 var(--red)}
+.panel{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}.panel h3{font:900 20px/1.2 "Frank Ruhl Libre",serif;margin:0}.panel p{margin:2px 0 10px}
+.badges{display:flex;flex-wrap:wrap;gap:10px}
+.badge{border:1px solid var(--line);border-radius:12px;padding:10px 12px;flex:1 1 180px}
+.badge b{display:block}.badge.off b{color:var(--mut);font-weight:400}.badge:not(.off){border-color:var(--ok)}
+.shelf{list-style:none;margin:0;padding:0}
+.shelf li{border-bottom:1px solid var(--line);padding:10px 0}
+.shelf a{color:var(--ink);font-weight:700;display:inline-block;min-height:28px}
+.shelf span{display:block;color:var(--mut);font-size:14px}
+.rules{display:grid;gap:4px;max-width:760px}
+.rule{display:flex;gap:14px;align-items:baseline;border-bottom:1px solid var(--line);padding:10px 0}
+.rule b{flex:none;width:96px;font:900 22px "Frank Ruhl Libre",serif;color:var(--redt)}
+.toast{position:fixed;bottom:20px;inset-inline:0;margin:auto;width:max-content;max-width:calc(100% - 32px);background:var(--band);color:#fff;border:1px solid #444;padding:12px 18px;border-radius:12px;font-weight:700;transition:opacity .3s,transform .3s;opacity:0;transform:translateY(20px);pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.nick{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:0 0 16px}.nick input{font-size:16px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div><h1>כותרת <b>ו</b>עבר</h1><div class="date" id="today"></div></div>
+      <div class="score">
+        <div class="stat main"><b id="hWeek">0</b><span>השבוע</span></div>
+        <div class="stat"><b id="hRank">–</b><span id="hRankOf">מקום השבוע</span></div>
+        <div class="stat"><b id="hDays">0</b><span>ימים ברצף</span></div>
+      </div>
+    </div>
+    <div class="goal"><span id="goalTxt">יעד יומי: 0 מתוך 5</span><div class="bar"><i id="goalBar"></i></div><span id="goalBonus">30+ בסיום</span></div>
+    <nav role="tablist">
+      <button role="tab" aria-selected="true" data-tab="news">חדשות</button>
+      <button role="tab" aria-selected="false" data-tab="board">דירוג</button>
+      <button role="tab" aria-selected="false" data-tab="me">הפרופיל שלי</button>
+      <button role="tab" aria-selected="false" data-tab="rules">חוקים</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section id="tab-news">
+    <div class="picks" id="picks" role="group" aria-label="מה לראות ומה לשאול"></div>
+    <div class="panel" id="panel" hidden></div>
+    <div class="cats" id="cats" role="toolbar" aria-label="ידיעות"></div>
+    <p class="upd" id="upd"></p>
+    <div class="feed" id="feed"><p class="empty">טוען ידיעות…</p></div>
+    <p class="small">הידיעות נאספות מ-ynet, וואלה, ישראל היום וערוץ 7. הכותרות והתקצירים מנוסחים מחדש. שם האתר ליד כל ידיעה הוא קישור לכתבה המלאה.</p>
+  </section>
+  <section id="tab-board" hidden>
+    <h2 class="sec">דירוג</h2>
+    <div class="seg" id="bMode">
+      <button data-m="week" aria-pressed="true">השבוע</button>
+      <button data-m="all" aria-pressed="false">כל הזמנים</button>
+    </div>
+    <label class="f" for="bDom" id="bDomL" hidden>תחום<select id="bDom"></select></label>
+    <p class="myrank" id="myRank"></p>
+    <div id="boardWrap"><p class="empty">טוען…</p></div>
+  </section>
+  <section id="tab-me" hidden>
+    <h2 class="sec">הפרופיל שלי</h2>
+    <form class="nick" id="nickForm"><label class="f" for="nick">השם שלך בדירוג<input id="nick" maxlength="30" autocomplete="nickname"></label><button class="btn" type="submit">שמור</button></form>
+    <div class="kpis" id="kpis"></div>
+    <h3 class="sub">מפת הידע שלי</h3>
+    <div class="map" id="map"></div>
+    <h3 class="sub">המדף שלי</h3>
+    <p class="small">המקורות של השאלות שענית עליהן, להמשך קריאה.</p>
+    <ul class="shelf" id="shelf"></ul>
+    <button class="btn" id="shelfMore" hidden>הצג את כל המקורות</button>
+    
+    <h3 class="sub">תגים</h3>
+    <div class="badges" id="badges"></div>
+  </section>
+  <section id="tab-rules" hidden>
+    <h2 class="sec">חוקים</h2>
+    <div class="rules" id="rules"></div>
+    <p class="small">השאלות נועדו ללימוד ואינן פסיקת הלכה או ייעוץ רפואי.</p>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
