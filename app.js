@@ -31,8 +31,10 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const https=u=>/^https:\/\//.test(u||"")?u:"";
 const dk=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const KEY="kotert.site.v1";
-let P={dom:MIX,lv:0,cats:CATS.slice(),srcs:SRC.slice()};
+let P={doms:DOM.slice(),lv:0,cats:CATS.slice(),srcs:SRC.slice()};
 try{Object.assign(P,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+if(P.dom){if(DOM.includes(P.dom))P.doms=[P.dom];delete P.dom}
+P.doms=(P.doms||[]).filter(d=>DOM.includes(d));if(!P.doms.length)P.doms=DOM.slice();
 const saveP=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 
 let uid=null,items=[],Q={},ANS={},DOMS={},stats=null,lb=null,JOKES=[],open={},ext={},asking={},askErr={},cat="",tab="news",bMode="week",allShelf=false,lastUpd=null;
@@ -66,39 +68,39 @@ async function loadStats(){
 }
 
 // ---- בחירות: אילו חדשות, מקורות, תחום, רמה
-const PICKS={cats:["אילו חדשות","אפשר לסמן כמה קטגוריות. זה קובע רק אילו ידיעות יופיעו."],srcs:["מקורות החדשות","מאילו אתרים יגיעו הידיעות."],dom:["תחום השאלות","מאיפה יגיעו השאלות. זה לא משנה את החדשות."],lv:["רמת השאלות","כמה קשות יהיו השאלות."]};
+const PICKS={cats:["אילו חדשות","אפשר לסמן כמה קטגוריות. זה קובע רק אילו ידיעות יופיעו."],srcs:["מקורות החדשות","מאילו אתרים יגיעו הידיעות."],dom:["תחום השאלות","אפשר לסמן כמה תחומים. השאלה בכל ידיעה תגיע מאחד מהם. זה לא משנה את החדשות."],lv:["רמת השאלות","כמה קשות יהיו השאלות."]};
 let pick="";
-const allCats=()=>P.cats.length===CATS.length,allSrc=()=>SRC.every(x=>P.srcs.includes(x));
-const domName=()=>P.dom===MIX?"מעורבב":P.dom;
+const allCats=()=>P.cats.length===CATS.length,allSrc=()=>SRC.every(x=>P.srcs.includes(x)),allDom=()=>DOM.every(x=>P.doms.includes(x));
+const domName=()=>allDom()?"מעורבב":P.doms.length===1?P.doms[0]:P.doms.length+" תחומים";
 const pickVal=k=>k==="cats"?(allCats()?"הכול":P.cats.length===1?P.cats[0]:P.cats.length+" קטגוריות"):k==="srcs"?(allSrc()?"הכול":P.srcs.length===1?P.srcs[0]:P.srcs.length+" מקורות"):k==="dom"?domName():P.lv?LV[P.lv][0]:"מעורבב";
 function pickOpts(k){
   if(k==="cats")return[["*","הכול",allCats()],...CATS.map(c=>[c,c,!allCats()&&P.cats.includes(c)])];
   if(k==="srcs")return[["*","הכול",allSrc()],...SRC.map(c=>[c,c,!allSrc()&&P.srcs.includes(c)])];
-  if(k==="dom")return[[MIX,"מעורבב מהכול",P.dom===MIX],...DOM.map(d=>[d,d,P.dom===d])];
+  if(k==="dom")return[["*","מעורבב מהכול",allDom()],...DOM.map(d=>[d,d,!allDom()&&P.doms.includes(d)])];
   return[0,1,2,3].map(l=>[l,l?LV[l][0]+" · "+LV[l][1]+" נק׳":"מעורבב מהכול",P.lv===l]);
 }
 const toggle=(cur,c,all)=>{if(c==="*")return all.slice();if(cur.length===all.length)return[c];const n=all.filter(x=>x===c?!cur.includes(c):cur.includes(x));return n.length?n:all.slice()};
 async function setPick(k,v){
-  if(k==="cats")P.cats=toggle(P.cats,v,CATS);else if(k==="srcs")P.srcs=toggle(P.srcs,v,SRC);else if(k==="dom")P.dom=v;else P.lv=+v;
+  if(k==="cats")P.cats=toggle(P.cats,v,CATS);else if(k==="srcs")P.srcs=toggle(P.srcs,v,SRC);else if(k==="dom")P.doms=toggle(P.doms,v,DOM);else P.lv=+v;
   saveP();if(k==="dom"||k==="lv")await syncProfile();
 }
 // התחום והרמה נשמרים גם בשרת, כי שם נבחרת השאלה
 async function syncProfile(){
   if(!uid)return;
   const up={preferred_level:P.lv?LV[P.lv][0]:"בינוני"};
-  if(P.dom!==MIX)up.default_domain=P.dom;
+  if(P.doms.length===1)up.default_domain=P.doms[0];
   await sb.from("profiles").update(up).eq("id",uid);
 }
 function renderPicks(){
   $("picks").innerHTML=Object.entries(PICKS).map(([k,x])=>`<button data-pick="${k}" aria-expanded="${pick===k}" aria-controls="panel"><small>${x[0]}</small><b>${esc(pickVal(k))}</b></button>`).join("");
   $("panel").hidden=!pick;
-  $("panel").innerHTML=pick?`<h3>${PICKS[pick][0]}</h3><p class="small">${PICKS[pick][1]}</p><div class="seg">${pickOpts(pick).map(o=>`<button data-v="${esc(o[0])}" aria-pressed="${o[2]}">${esc(o[1])}</button>`).join("")}</div>${pick==="cats"||pick==="srcs"?'<button class="btn" data-ok>סיימתי</button>':""}`:"";
+  $("panel").innerHTML=pick?`<h3>${PICKS[pick][0]}</h3><p class="small">${PICKS[pick][1]}</p><div class="seg">${pickOpts(pick).map(o=>`<button data-v="${esc(o[0])}" aria-pressed="${o[2]}">${esc(o[1])}</button>`).join("")}</div>${["cats","srcs","dom"].includes(pick)?'<button class="btn" data-ok>סיימתי</button>':""}`:"";
 }
 $("picks").addEventListener("click",e=>{const b=e.target.closest("[data-pick]");if(!b)return;const k=b.dataset.pick;pick=pick===k?"":k;renderPicks();document.querySelector(`[data-pick=${k}]`).focus()});
 $("panel").addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;const k=pick,v=b.dataset.v;
   if(v!=null){await setPick(k,v);cat="";open={}}
-  if(!["cats","srcs"].includes(k)||v==null)pick="";
+  if(!["cats","srcs","dom"].includes(k)||v==null)pick="";
   renderPicks();renderFeed();
   (pick?[...document.querySelectorAll("#panel [data-v]")].find(x=>x.dataset.v===v):document.querySelector(`[data-pick=${k}]`))?.focus();
 });
@@ -174,7 +176,7 @@ function qBlock(it,q){
 }
 const srcLink=it=>https(it.url)?`<a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.src)}</a>`:esc(it.src);
 // התחום שיופיע על הכפתור: התחום שבחרת אם נכתבה בו שאלה לידיעה, אחרת "שאלה"
-const domLabel=it=>{const d=DOMS[it.id]||[];return P.dom!==MIX?(d.includes(P.dom)?P.dom:""):d.length===1?d[0]:d.length?d.length+" תחומים":""};
+const domLabel=it=>{const d=(DOMS[it.id]||[]).filter(x=>P.doms.includes(x));return d.length===1?d[0]:d.length?d.length+" תחומים":""};
 function renderCard(it,n){
   const a=ANS[it.id],q=Q[it.id],lead=n===0&&cat!==DONE?" lead":"";
   const head=`<div class="meta"><span class="tag">${esc(it.cat)}</span><span>${srcLink(it)}</span><span data-ago="${esc(it.ts)}">${esc(ago(it.ts))}</span></div><h2>${esc(it.headline)}</h2>`;
@@ -214,7 +216,7 @@ function closeCard(id){
 function renderUpd(){
   if(!lastUpd)return;
   const u=new Date(lastUpd),t=u.toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"}),n=items.filter(x=>!ANS[x.id]).length;
-  $("upd").innerHTML=`<i></i><span>עודכן לאחרונה ${dk(u)===dk()?"היום":u.toLocaleDateString("he-IL",{day:"numeric",month:"long"})} ב-${t} · ${n===0?"אין ידיעות חדשות":n===1?"ידיעה אחת מחכה לך":n+" ידיעות מחכות לך"}</span>`;
+  $("upd").innerHTML=`<i></i><span>עודכן לאחרונה ${dk(u)===dk()?"היום":u.toLocaleDateString("he-IL",{day:"numeric",month:"long"})} ב-${t} · ${n===0?"אין ידיעות חדשות":n===1?"ידיעה אחת מחכה לך":n+" ידיעות מחכות לך"}</span><button class="link" id="refresh" type="button">רענן</button>`;
 }
 
 // ---- שאלה ותשובה, דרך השרת
@@ -223,8 +225,8 @@ async function ask(it){
   if(!uid){toast(ERR.not_signed_in);return}
   delete askErr[it.id];asking[it.id]=1;rerender(it.id);
   try{
-    let r=await rpc("get_question",{p_news_id:it.id,p_any_domain:P.dom===MIX});
-    if(r?.needs_live)r=await rpc("get_question",{p_news_id:it.id,p_any_domain:true});
+    let r=await rpc("get_question",{p_news_id:it.id,p_any_domain:allDom(),p_domains:allDom()?null:P.doms});
+    if(r?.needs_live)r=await rpc("get_question",{p_news_id:it.id,p_any_domain:true,p_domains:null});
     if(r&&r.question)Q[it.id]=r;else askErr[it.id]="none";
   }catch(e){askErr[it.id]=1;toast(errMsg(e))}
   delete asking[it.id];rerender(it.id);
@@ -294,13 +296,14 @@ $("feed").addEventListener("click",async e=>{
   const t=e.target.closest("button");if(!t)return;const d=t.dataset,find=id=>items.find(x=>x.id===id);
   if(d.ask)ask(find(d.ask));
   else if(d.ans)answer(find(d.ans),+d.i);
-  else if(d.open){open[d.open]=1;if(!Q[d.open])try{Q[d.open]=await rpc("get_question",{p_news_id:d.open,p_any_domain:true})}catch(e){}rerender(d.open)}
+  else if(d.open){open[d.open]=1;if(!Q[d.open])try{Q[d.open]=await rpc("get_question",{p_news_id:d.open,p_any_domain:true,p_domains:null})}catch(e){}rerender(d.open)}
   else if(d.close){delete ext[d.close];closeCard(d.close)}
   else if(d.goto){if(d.goto==="*"){cat="";P.cats=CATS.slice();P.srcs=SRC.slice();saveP();renderPicks()}else cat=d.goto;renderFeed();scrollTo({top:0})}
   else if(d.x){if(ext[d.id]===d.x)delete ext[d.id];else ext[d.id]=d.x;rerender(d.id);document.querySelector(`[data-card="${CSS.escape(d.id)}"] [data-x=${d.x}]`)?.focus({preventScroll:true})}
   else if(d.rep){repOpen[d.id]=d.rep;rerender(d.id);$("rt-"+d.id)?.focus()}
   else if(d.send)sendRep(d.send,repOpen[d.send],$("rt-"+d.send)?.value.trim());
 });
+$("upd").addEventListener("click",async e=>{if(!e.target.closest("#refresh"))return;e.target.disabled=true;e.target.textContent="מרענן…";await Promise.all([loadItems(),loadStats()]);renderUpd();toast("הידיעות עודכנו")});
 setInterval(()=>{renderUpd();document.querySelectorAll("[data-ago]").forEach(el=>el.textContent=ago(el.dataset.ago))},60000);
 
 // ---- טעינה מהשרת
