@@ -174,7 +174,7 @@ function qBlock(it,q){
 }
 const srcLink=it=>https(it.url)?`<a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.src)}</a>`:esc(it.src);
 // התחום שיופיע על הכפתור: התחום שבחרת אם נכתבה בו שאלה לידיעה, אחרת "שאלה"
-const domLabel=it=>{const d=DOMS[it.id]||[];return P.dom!==MIX?(d.includes(P.dom)?P.dom:""):d.length?d.length+" תחומים":""};
+const domLabel=it=>{const d=DOMS[it.id]||[];return P.dom!==MIX?(d.includes(P.dom)?P.dom:""):d.length===1?d[0]:d.length?d.length+" תחומים":""};
 function renderCard(it,n){
   const a=ANS[it.id],q=Q[it.id],lead=n===0&&cat!==DONE?" lead":"";
   const head=`<div class="meta"><span class="tag">${esc(it.cat)}</span><span>${srcLink(it)}</span><span data-ago="${esc(it.ts)}">${esc(ago(it.ts))}</span></div><h2>${esc(it.headline)}</h2>`;
