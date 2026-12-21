@@ -308,10 +308,10 @@ setInterval(()=>{renderUpd();document.querySelectorAll("[data-ago]").forEach(el=
 
 // ---- טעינה מהשרת
 async function loadItems(){
-  const{data,error}=await sb.from("news_items").select("id,title,summary,source,url,category,published_at,created_at,quiz_topic,is_tragedy").order("created_at",{ascending:false}).limit(90);
+  const{data,error}=await sb.from("news_items").select("id,title,summary,source,url,category,published_at,created_at,quiz_topic,is_tragedy").eq("prewrite_status","done").order("created_at",{ascending:false}).limit(90);
   if(error){if(!items.length)$("feed").innerHTML='<p class="empty">לא הצלחנו לטעון ידיעות. נסה לרענן.</p>';return}
   items=data.filter(x=>x.title).map(x=>({id:x.id,headline:x.title,summary:x.summary||"",src:x.source,url:x.url,cat:x.category,ts:x.published_at||x.created_at,topic:x.quiz_topic,tragedy:x.is_tragedy}));
-  lastUpd=data[0]?.created_at;
+  lastUpd=data[0]?.created_at; // ידיעה מופיעה רק אחרי שנכתבו לה כל 21 השאלות
   try{(await rpc("news_domains",{p_ids:items.map(x=>x.id)})).forEach(r=>(DOMS[r.news_id]??=[]).includes(r.domain)||DOMS[r.news_id].push(r.domain))}catch(e){}
   if(!items.length){$("feed").innerHTML='<p class="empty">עוד אין ידיעות. העדכון הבא יגיע בקרוב.</p>';return}
   renderFeed();
