@@ -11,13 +11,13 @@ const MIX="mix";
 const LV=[null,["מתחיל",10],["בינוני",20],["קשה",30]];
 const LVN={"מתחיל":1,"בינוני":2,"קשה":3};
 const RANKS=[[0,"מתחיל"],[60,"חובב"],[180,"בקיא"],[400,"מומחה"],[800,"חכם"]];
-const GOAL=5;
+const GOAL=5,GOALS=[0,3,5,10,20],bonusOf=g=>Math.min(10+g*4,90);
 const BADGES=[["צעד ראשון","תשובה נכונה ראשונה"],["חמש ברצף","5 תשובות נכונות ברצף"],["עמדת ביעד","השלמת יעד יומי"],["רב-תחומי","נקודות ב-4 תחומים"],["שבוע רצוף","רצף של 7 ימים"],["בקי בארון הספרים","דרגת בקיא בכל שבעת התחומים"]];
 const RULES=[
  ["השאלה","בכל ידיעה יש שאלה אחת מן התחום שבחרת, או מעורבב מהכול. השאלות נכתבות לכל ידיעה כשהיא נכנסת, מתוך מקור אמיתי מארון הספרים או מן ההיסטוריה. אם אין שאלה כזו, השאלה מגיעה ממאגר השאלות לפי נושא הידיעה."],
  ["10–30","על תשובה נכונה: מתחיל 10, בינוני 20, קשה 30."],
  ["×1.5","מהתשובה הנכונה השלישית ברצף. מהשישית ×2. טעות מאפסת את הרצף."],
- ["30+","כשעונים על 5 שאלות באותו יום."],
+ ["יעד","יעד יומי שאתה קובע בהגדרות. כשמגיעים אליו מקבלים בונוס: 3 שאלות 22+, 5 שאלות 30+, 10 שאלות 50+, 20 שאלות 90+."],
  ["ימים","רצף ימים: עונים לפחות על שאלה אחת ביום. יום פספוס אחד בשבוע נסלח."],
  ["השבוע","הדירוג השבועי מתאפס בכל יום ראשון."],
  ["נענו","ידיעה שענית עליה יוצאת מן הפיד ומחכה בלשונית \"נענו\", עם התשובה והמקור."],
@@ -55,10 +55,12 @@ function renderTop(){
   $("hWeek").textContent=stats?.week_points??0;
   $("hRank").textContent=lb?.me?.place??"–";$("hRankOf").textContent=lb?.me?"מקום מתוך "+lb.total:"מקום השבוע";
   $("hDays").textContent=stats?.day_streak??0;
-  const n=stats?.answered_today??0;
-  $("goalTxt").textContent="יעד יומי: "+Math.min(n,GOAL)+" מתוך "+GOAL;
-  $("goalBar").style.width=Math.min(n/GOAL,1)*100+"%";
-  $("goalBonus").textContent=n>=GOAL?"היעד הושלם":"30+ בסיום";
+  const n=stats?.answered_today??0,g=stats?.daily_goal??P.goal??GOAL;
+  if(!g){$("goalTxt").textContent=n?"היום ענית על "+n+(n===1?" שאלה":" שאלות"):"עוד לא ענית היום";$("goalBar").parentElement.hidden=true;$("goalBonus").textContent="";}
+  else{$("goalBar").parentElement.hidden=false;
+    $("goalTxt").textContent=n>=g?"עמדת ביעד היומי: "+n+" שאלות":"יעד יומי: "+n+" מתוך "+g;
+    $("goalBar").style.width=Math.min(n/g,1)*100+"%";
+    $("goalBonus").textContent=n>=g?"כל הכבוד!":bonusOf(g)+"+ בסיום";}
   renderPicks();
 }
 async function loadStats(){
@@ -68,7 +70,7 @@ async function loadStats(){
 }
 
 // ---- בחירות: אילו חדשות, מקורות, תחום, רמה
-const PICKS={cats:["אילו חדשות","אפשר לסמן כמה קטגוריות. זה קובע רק אילו ידיעות יופיעו."],srcs:["מקורות החדשות","מאילו אתרים יגיעו הידיעות."],dom:["תחום השאלות","אפשר לסמן כמה תחומים. השאלה בכל ידיעה תגיע מאחד מהם. זה לא משנה את החדשות."],lv:["רמת השאלות","כמה קשות יהיו השאלות."]};
+const PICKS={cats:["אילו חדשות","אפשר לסמן כמה קטגוריות. זה קובע רק אילו ידיעות יופיעו."],srcs:["מקורות החדשות","מאילו אתרים יגיעו הידיעות."],dom:["תחום השאלות","אפשר לסמן כמה תחומים. השאלה בכל ידיעה תגיע מאחד מהם. זה לא משנה את החדשות."],lv:["רמת השאלות","כמה קשות יהיו השאלות."],goal:["יעד יומי","כמה שאלות ביום תרצה לענות. בסיום היעד מקבלים בונוס, וככל שהיעד גדול יותר הבונוס גדל."]};
 const allCats=()=>P.cats.length===CATS.length,allSrc=()=>SRC.every(x=>P.srcs.includes(x)),allDom=()=>DOM.every(x=>P.doms.includes(x));
 const domName=()=>allDom()?"מעורבב":P.doms.length===1?P.doms[0]:P.doms.length+" תחומים";
 const pickVal=k=>k==="cats"?(allCats()?"הכול":P.cats.length===1?P.cats[0]:P.cats.length+" קטגוריות"):k==="srcs"?(allSrc()?"הכול":P.srcs.length===1?P.srcs[0]:P.srcs.length+" מקורות"):k==="dom"?domName():P.lv?LV[P.lv][0]:"מעורבב";
@@ -76,10 +78,12 @@ function pickOpts(k){
   if(k==="cats")return[["*","הכול",allCats()],...CATS.map(c=>[c,c,!allCats()&&P.cats.includes(c)])];
   if(k==="srcs")return[["*","הכול",allSrc()],...SRC.map(c=>[c,c,!allSrc()&&P.srcs.includes(c)])];
   if(k==="dom")return[["*","מעורבב מהכול",allDom()],...DOM.map(d=>[d,d,!allDom()&&P.doms.includes(d)])];
+  if(k==="goal"){const g=stats?.daily_goal??P.goal??GOAL;return GOALS.map(x=>[x,x?x+" שאלות · "+bonusOf(x)+"+ נק׳":"בלי יעד",g===x])}
   return[0,1,2,3].map(l=>[l,l?LV[l][0]+" · "+LV[l][1]+" נק׳":"מעורבב מהכול",P.lv===l]);
 }
 const toggle=(cur,c,all)=>{if(c==="*")return all.slice();if(cur.length===all.length)return[c];const n=all.filter(x=>x===c?!cur.includes(c):cur.includes(x));return n.length?n:all.slice()};
 async function setPick(k,v){
+  if(k==="goal"){P.goal=+v;saveP();if(stats)stats.daily_goal=+v;renderTop();if(uid)await sb.from("profiles").update({daily_goal:+v}).eq("id",uid);return}
   if(k==="cats")P.cats=toggle(P.cats,v,CATS);else if(k==="srcs")P.srcs=toggle(P.srcs,v,SRC);else if(k==="dom")P.doms=toggle(P.doms,v,DOM);else P.lv=+v;
   saveP();if(k==="dom"||k==="lv")await syncProfile();
 }
@@ -156,7 +160,7 @@ const repOpen={},repSent={};
 function panel(it,q){
   const x=ext[it.id];
   if(x==="src")return `<div class="xp">${readMore(q)}</div>`;
-  if(x==="link")return `<div class="xp"><p>${q.link_note?esc(linkText(q.link_note)):"לשאלה הזו עוד לא נכתב הסבר."}</p></div>`;
+  if(x==="link"&&q.link_note)return `<div class="xp"><p>${esc(linkText(q.link_note))}</p></div>`;
   if(x!=="rep")return "";
   if(repSent[it.id])return `<div class="xp"><p>תודה. הדיווח יבדק מול המקור.</p></div>`;
   const st=repOpen[it.id];
@@ -165,12 +169,12 @@ function panel(it,q){
 function qBlock(it,q){
   const a=q.answered,lv=LVN[q.level]||2;
   const opts=q.options.map((o,i)=>{const n=i+1;if(a&&n!==q.correct_index&&n!==q.chosen_index)return"";return `<button data-ans="${esc(it.id)}" data-i="${n}" class="${a?(n===q.correct_index?"right":"wrong"):""}"${a?" disabled":""}>${esc(o)}</button>`}).join("");
-  const dev=P.dev?`<p class="dev"><b>הקשר לידיעה (מצב פיתוח):</b> ${q.link_note?esc(linkText(q.link_note)):"לא נשמר לשאלה הזו"}${q.source_ref?` · מקור: ${esc(q.source_ref)}`:""}</p>`:"";
+  const dev=P.dev&&(q.link_note||q.source_ref)?`<p class="dev"><b>מצב פיתוח:</b> ${q.link_note?esc(linkText(q.link_note)):""}${q.source_ref?`${q.link_note?" · ":""}מקור: ${esc(q.source_ref)}`:""}</p>`:"";
   let h=dev+`<div class="qh"><span>${esc(q.domain)}${q.is_live?" · נכתבה לידיעה הזו":""}</span><b>${esc(q.level)} · ${LV[lv][1]} נק׳</b></div><h3>${esc(q.question)}</h3><div class="opts">${opts}</div>`;
   if(!a)return h;
   h+=`<div class="exp ${q.is_correct?"ok":"no"}"><b>${q.is_correct?"נכון! "+q.points+"+ נקודות":"לא הפעם. התשובה הנכונה מסומנת."}</b>${esc(q.explanation)}</div>`;
   const id=esc(it.id),x=ext[it.id];
-  return h+`<div class="xt">${[["link","הקשר לחדשות"],["src","מקור"],["rep","דיווח"]].map(([k,t])=>`<button data-x="${k}" data-id="${id}" aria-expanded="${x===k}">${t}</button>`).join("")}<button class="next" data-close="${id}">${cat===DONE?"סגור":"הבא"}</button></div>`+panel(it,q);
+  return h+`<div class="xt">${[...(q.link_note?[["link","הקשר לחדשות"]]:[]),["src","מקור"],["rep","דיווח"]].map(([k,t])=>`<button data-x="${k}" data-id="${id}" aria-expanded="${x===k}">${t}</button>`).join("")}<button class="next" data-close="${id}">${cat===DONE?"סגור":"הבא"}</button></div>`+panel(it,q);
 }
 const linkText=t=>String(t).replace(/^\(שחזור\)\s*/,"").replace(/^הקשר (ש)?(העורך )?(מצא|שמצא העורך|שהעורך מצא) הוא /,"");
 const srcLink=it=>https(it.url)?`<a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.src)}</a>`:esc(it.src);
@@ -184,8 +188,8 @@ function renderCard(it,n){
   if(q)b=qBlock(it,q);
   else if(asking[it.id])b='<p class="small" role="status">טוען שאלה…</p>';
   else if(askErr[it.id]==="none")b='<p class="small">עוד אין שאלה לידיעה הזו. היא תיכתב בדקות הקרובות.</p>';
-  else{const l=domLabel(it);b=askErr[it.id]?`<button class="btn" data-ask="${esc(it.id)}">השאלה לא נטענה. נסה שוב</button>`
-    :`<button class="btn ${tragic(it)?"quiet":"ask"}" data-ask="${esc(it.id)}">${tragic(it)?"ללימוד בנושא":"שאלה"}${l?" · "+esc(l):""}</button>`}
+  else{b=askErr[it.id]?`<button class="btn" data-ask="${esc(it.id)}">השאלה לא נטענה. נסה שוב</button>`
+    :`<button class="btn ${tragic(it)?"quiet":"ask"}" data-ask="${esc(it.id)}">${tragic(it)?"ללימוד בנושא":"שאלה על החדשות"}</button>`}
   return `<article class="card${lead}" data-card="${esc(it.id)}">${head}${a?"":`<p class="sum" data-sum>${esc(it.summary)}</p>`}<div class="q">${b}</div></article>`;
 }
 function emptyFeed(){
