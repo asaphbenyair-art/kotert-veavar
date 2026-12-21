@@ -31,7 +31,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const https=u=>/^https:\/\//.test(u||"")?u:"";
 const dk=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const KEY="kotert.site.v1";
-let P={dev:true,doms:DOM.slice(),lv:0,cats:CATS.slice(),srcs:SRC.slice()};
+let P={dev:false,doms:DOM.slice(),lv:0,cats:CATS.slice(),srcs:SRC.slice()};
 try{Object.assign(P,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 if(P.dom){if(DOM.includes(P.dom))P.doms=[P.dom];delete P.dom}
 P.doms=(P.doms||[]).filter(d=>DOM.includes(d));if(!P.doms.length)P.doms=DOM.slice();
@@ -156,6 +156,7 @@ const repOpen={},repSent={};
 function panel(it,q){
   const x=ext[it.id];
   if(x==="src")return `<div class="xp">${readMore(q)}</div>`;
+  if(x==="link")return `<div class="xp"><p>${q.link_note?esc(linkText(q.link_note)):"לשאלה הזו עוד לא נכתב הסבר."}</p></div>`;
   if(x!=="rep")return "";
   if(repSent[it.id])return `<div class="xp"><p>תודה. הדיווח יבדק מול המקור.</p></div>`;
   const st=repOpen[it.id];
@@ -164,13 +165,14 @@ function panel(it,q){
 function qBlock(it,q){
   const a=q.answered,lv=LVN[q.level]||2;
   const opts=q.options.map((o,i)=>{const n=i+1;if(a&&n!==q.correct_index&&n!==q.chosen_index)return"";return `<button data-ans="${esc(it.id)}" data-i="${n}" class="${a?(n===q.correct_index?"right":"wrong"):""}"${a?" disabled":""}>${esc(o)}</button>`}).join("");
-  const dev=P.dev?`<p class="dev"><b>הקשר לידיעה (מצב פיתוח):</b> ${q.link_note?esc(q.link_note):"לא נשמר לשאלה הזו"}${q.source_ref?` · מקור: ${esc(q.source_ref)}`:""}</p>`:"";
+  const dev=P.dev?`<p class="dev"><b>הקשר לידיעה (מצב פיתוח):</b> ${q.link_note?esc(linkText(q.link_note)):"לא נשמר לשאלה הזו"}${q.source_ref?` · מקור: ${esc(q.source_ref)}`:""}</p>`:"";
   let h=dev+`<div class="qh"><span>${esc(q.domain)}${q.is_live?" · נכתבה לידיעה הזו":""}</span><b>${esc(q.level)} · ${LV[lv][1]} נק׳</b></div><h3>${esc(q.question)}</h3><div class="opts">${opts}</div>`;
   if(!a)return h;
   h+=`<div class="exp ${q.is_correct?"ok":"no"}"><b>${q.is_correct?"נכון! "+q.points+"+ נקודות":"לא הפעם. התשובה הנכונה מסומנת."}</b>${esc(q.explanation)}</div>`;
   const id=esc(it.id),x=ext[it.id];
-  return h+`<div class="xt">${[["src","מקור"],["rep","דיווח"]].map(([k,t])=>`<button data-x="${k}" data-id="${id}" aria-expanded="${x===k}">${t}</button>`).join("")}<button class="next" data-close="${id}">${cat===DONE?"סגור":"הבא"}</button></div>`+panel(it,q);
+  return h+`<div class="xt">${[["link","הקשר לחדשות"],["src","מקור"],["rep","דיווח"]].map(([k,t])=>`<button data-x="${k}" data-id="${id}" aria-expanded="${x===k}">${t}</button>`).join("")}<button class="next" data-close="${id}">${cat===DONE?"סגור":"הבא"}</button></div>`+panel(it,q);
 }
+const linkText=t=>String(t).replace(/^\(שחזור\)\s*/,"").replace(/^הקשר (ש)?(העורך )?(מצא|שמצא העורך|שהעורך מצא) הוא /,"");
 const srcLink=it=>https(it.url)?`<a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.src)}</a>`:esc(it.src);
 // התחום שיופיע על הכפתור: התחום שבחרת אם נכתבה בו שאלה לידיעה, אחרת "שאלה"
 const domLabel=it=>{const d=(DOMS[it.id]||[]).filter(x=>P.doms.includes(x));return d.length===1?d[0]:d.length?d.length+" תחומים":""};
