@@ -153,14 +153,13 @@ td:last-child{font:900 20px "Frank Ruhl Libre",serif}
       <button role="tab" aria-selected="true" data-tab="news">חדשות</button>
       <button role="tab" aria-selected="false" data-tab="board">דירוג</button>
       <button role="tab" aria-selected="false" data-tab="me">הפרופיל שלי</button>
+      <button role="tab" aria-selected="false" data-tab="settings">הגדרות</button>
       <button role="tab" aria-selected="false" data-tab="rules">חוקים</button>
     </nav>
   </div>
 </header>
 <main class="wrap">
   <section id="tab-news">
-    <div class="picks" id="picks" role="group" aria-label="מה לראות ומה לשאול"></div>
-    <div class="panel" id="panel" hidden></div>
     <div class="cats" id="cats" role="toolbar" aria-label="ידיעות"></div>
     <p class="upd" id="upd"></p>
     <div class="feed" id="feed"><p class="empty">טוען ידיעות…</p></div>
@@ -189,6 +188,10 @@ td:last-child{font:900 20px "Frank Ruhl Libre",serif}
     
     <h3 class="sub">תגים</h3>
     <div class="badges" id="badges"></div>
+  </section>
+  <section id="tab-settings" hidden>
+    <h2 class="sec">הגדרות</h2>
+    <div id="settings"></div>
   </section>
   <section id="tab-rules" hidden>
     <h2 class="sec">חוקים</h2>

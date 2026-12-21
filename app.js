@@ -69,7 +69,6 @@ async function loadStats(){
 
 // ---- בחירות: אילו חדשות, מקורות, תחום, רמה
 const PICKS={cats:["אילו חדשות","אפשר לסמן כמה קטגוריות. זה קובע רק אילו ידיעות יופיעו."],srcs:["מקורות החדשות","מאילו אתרים יגיעו הידיעות."],dom:["תחום השאלות","אפשר לסמן כמה תחומים. השאלה בכל ידיעה תגיע מאחד מהם. זה לא משנה את החדשות."],lv:["רמת השאלות","כמה קשות יהיו השאלות."]};
-let pick="";
 const allCats=()=>P.cats.length===CATS.length,allSrc=()=>SRC.every(x=>P.srcs.includes(x)),allDom=()=>DOM.every(x=>P.doms.includes(x));
 const domName=()=>allDom()?"מעורבב":P.doms.length===1?P.doms[0]:P.doms.length+" תחומים";
 const pickVal=k=>k==="cats"?(allCats()?"הכול":P.cats.length===1?P.cats[0]:P.cats.length+" קטגוריות"):k==="srcs"?(allSrc()?"הכול":P.srcs.length===1?P.srcs[0]:P.srcs.length+" מקורות"):k==="dom"?domName():P.lv?LV[P.lv][0]:"מעורבב";
@@ -91,18 +90,15 @@ async function syncProfile(){
   if(P.doms.length===1)up.default_domain=P.doms[0];
   await sb.from("profiles").update(up).eq("id",uid);
 }
+// כל הבחירות בלשונית "הגדרות": כל קבוצה פתוחה, עם הכפתורים שלה
 function renderPicks(){
-  $("picks").innerHTML=Object.entries(PICKS).map(([k,x])=>`<button data-pick="${k}" aria-expanded="${pick===k}" aria-controls="panel"><small>${x[0]}</small><b>${esc(pickVal(k))}</b></button>`).join("");
-  $("panel").hidden=!pick;
-  $("panel").innerHTML=pick?`<h3>${PICKS[pick][0]}</h3><p class="small">${PICKS[pick][1]}</p><div class="seg">${pickOpts(pick).map(o=>`<button data-v="${esc(o[0])}" aria-pressed="${o[2]}">${esc(o[1])}</button>`).join("")}</div>${["cats","srcs","dom"].includes(pick)?'<button class="btn" data-ok>סיימתי</button>':""}`:"";
+  $("settings").innerHTML=Object.entries(PICKS).map(([k,x])=>`<div class="panel" data-group="${k}"><h3>${x[0]}</h3><p class="small">${x[1]}</p><div class="seg">${pickOpts(k).map(o=>`<button data-v="${esc(o[0])}" aria-pressed="${o[2]}">${esc(o[1])}</button>`).join("")}</div></div>`).join("");
 }
-$("picks").addEventListener("click",e=>{const b=e.target.closest("[data-pick]");if(!b)return;const k=b.dataset.pick;pick=pick===k?"":k;renderPicks();document.querySelector(`[data-pick=${k}]`).focus()});
-$("panel").addEventListener("click",async e=>{
-  const b=e.target.closest("button");if(!b)return;const k=pick,v=b.dataset.v;
-  if(v!=null){await setPick(k,v);cat="";open={}}
-  if(!["cats","srcs","dom"].includes(k)||v==null)pick="";
+$("settings").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-v]");if(!b)return;const k=b.closest("[data-group]").dataset.group,v=b.dataset.v;
+  await setPick(k,v);cat="";open={};
   renderPicks();renderFeed();
-  (pick?[...document.querySelectorAll("#panel [data-v]")].find(x=>x.dataset.v===v):document.querySelector(`[data-pick=${k}]`))?.focus();
+  [...document.querySelectorAll(`#settings [data-group=${k}] [data-v]`)].find(x=>x.dataset.v===v)?.focus();
 });
 
 // ---- הפיד
@@ -285,7 +281,7 @@ async function renderBoard(){
 // ---- אירועים
 function setTab(t){
   tab=t;document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
-  for(const s of["news","board","me","rules"])$("tab-"+s).hidden=s!==t;
+  for(const s of["news","board","me","settings","rules"])$("tab-"+s).hidden=s!==t;
   if(t==="me")renderMe();if(t==="board")renderBoard();
   scrollTo({top:0});
 }
