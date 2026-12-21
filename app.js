@@ -31,7 +31,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const https=u=>/^https:\/\//.test(u||"")?u:"";
 const dk=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const KEY="kotert.site.v1";
-let P={doms:DOM.slice(),lv:0,cats:CATS.slice(),srcs:SRC.slice()};
+let P={dev:true,doms:DOM.slice(),lv:0,cats:CATS.slice(),srcs:SRC.slice()};
 try{Object.assign(P,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 if(P.dom){if(DOM.includes(P.dom))P.doms=[P.dom];delete P.dom}
 P.doms=(P.doms||[]).filter(d=>DOM.includes(d));if(!P.doms.length)P.doms=DOM.slice();
@@ -92,11 +92,11 @@ async function syncProfile(){
 }
 // כל הבחירות בלשונית "הגדרות": כל קבוצה פתוחה, עם הכפתורים שלה
 function renderPicks(){
-  $("settings").innerHTML=Object.entries(PICKS).map(([k,x])=>`<div class="panel" data-group="${k}"><h3>${x[0]}</h3><p class="small">${x[1]}</p><div class="seg">${pickOpts(k).map(o=>`<button data-v="${esc(o[0])}" aria-pressed="${o[2]}">${esc(o[1])}</button>`).join("")}</div></div>`).join("");
+  $("settings").innerHTML=`<div class="panel" data-group="dev"><h3>מצב פיתוח</h3><p class="small">מציג מעל כל שאלה את הקשר שנמצא בין הידיעה למקור.</p><div class="seg"><button data-v="1" aria-pressed="${!!P.dev}">מוצג</button><button data-v="0" aria-pressed="${!P.dev}">מוסתר</button></div></div>`+Object.entries(PICKS).map(([k,x])=>`<div class="panel" data-group="${k}"><h3>${x[0]}</h3><p class="small">${x[1]}</p><div class="seg">${pickOpts(k).map(o=>`<button data-v="${esc(o[0])}" aria-pressed="${o[2]}">${esc(o[1])}</button>`).join("")}</div></div>`).join("");
 }
 $("settings").addEventListener("click",async e=>{
   const b=e.target.closest("[data-v]");if(!b)return;const k=b.closest("[data-group]").dataset.group,v=b.dataset.v;
-  await setPick(k,v);cat="";open={};
+  if(k==="dev"){P.dev=v==="1";saveP()}else{await setPick(k,v);cat="";open={}}
   renderPicks();renderFeed();
   [...document.querySelectorAll(`#settings [data-group=${k}] [data-v]`)].find(x=>x.dataset.v===v)?.focus();
 });
@@ -164,7 +164,8 @@ function panel(it,q){
 function qBlock(it,q){
   const a=q.answered,lv=LVN[q.level]||2;
   const opts=q.options.map((o,i)=>{const n=i+1;if(a&&n!==q.correct_index&&n!==q.chosen_index)return"";return `<button data-ans="${esc(it.id)}" data-i="${n}" class="${a?(n===q.correct_index?"right":"wrong"):""}"${a?" disabled":""}>${esc(o)}</button>`}).join("");
-  let h=`<div class="qh"><span>${esc(q.domain)}${q.is_live?" · נכתבה לידיעה הזו":""}</span><b>${esc(q.level)} · ${LV[lv][1]} נק׳</b></div><h3>${esc(q.question)}</h3><div class="opts">${opts}</div>`;
+  const dev=P.dev?`<p class="dev"><b>הקשר לידיעה (מצב פיתוח):</b> ${q.link_note?esc(q.link_note):"לא נשמר לשאלה הזו"}${q.source_ref?` · מקור: ${esc(q.source_ref)}`:""}</p>`:"";
+  let h=dev+`<div class="qh"><span>${esc(q.domain)}${q.is_live?" · נכתבה לידיעה הזו":""}</span><b>${esc(q.level)} · ${LV[lv][1]} נק׳</b></div><h3>${esc(q.question)}</h3><div class="opts">${opts}</div>`;
   if(!a)return h;
   h+=`<div class="exp ${q.is_correct?"ok":"no"}"><b>${q.is_correct?"נכון! "+q.points+"+ נקודות":"לא הפעם. התשובה הנכונה מסומנת."}</b>${esc(q.explanation)}</div>`;
   const id=esc(it.id),x=ext[it.id];
